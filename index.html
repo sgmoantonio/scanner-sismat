@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Conferência de Patrimônio — Horizon Security (Standalone)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root {
+    --azul-escuro: #0b1f33;
+    --azul: #12395c;
+    --ciano: #1fb6c9;
+    --verde: #1c7c3c;
+    --verde-bg: #e3f6e8;
+    --vermelho: #b3261e;
+    --vermelho-bg: #fde8e8;
+    --laranja: #a05a00;
+    --laranja-bg: #fff1dd;
+    --roxo: #5b3aa6;
+    --roxo-bg: #ece6f9;
+    --azul-info: #12395c;
+    --azul-info-bg: #e6edf3;
+    --cinza-bg: #f4f6f8;
+    --texto: #1a2733;
+    --texto-suave: #5b6b78;
+    --borda: #dde3e8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--cinza-bg);
+    color: var(--texto);
+    margin: 0;
+    padding-bottom: 40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+    color: #fff;
+    padding: 16px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 { margin: 0; font-size: 16px; letter-spacing: 0.3px; }
+  header .subtitulo { color: var(--ciano); font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .btn-voltar {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  .cartao { background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+  .cartao h2 { margin: 0 0 12px 0; font-size: 15px; color: var(--azul); border-left: 4px solid var(--ciano); padding-left: 10px; }
+  .oculto { display: none !important; }
+  button { font-family: inherit; font-size: 15px; font-weight: 600; border: none; border-radius: 8px; padding: 13px 18px; cursor: pointer; width: 100%; transition: opacity 0.15s; }
+  button:active { opacity: 0.75; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primario { background: var(--ciano); color: #05262b; }
+  .btn-secundario { background: var(--azul); color: #fff; }
+  .btn-perigo { background: var(--vermelho-bg); color: var(--vermelho); }
+  .btn-fantasma { background: #eef1f4; color: var(--texto); }
+  .btn-aviso { background: var(--laranja-bg); color: var(--laranja); }
+  .linha-botoes { display: flex; gap: 10px; margin-top: 10px; }
+  .linha-botoes button { flex: 1; }
+  input[type="file"] { display: none; }
+  input[type="text"], input[type="email"] { width: 100%; padding: 12px; border: 1px solid var(--borda); border-radius: 8px; font-size: 15px; font-family: inherit; }
+  label.check-linha { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto-suave); margin-top: 10px; }
+  .label-campo { font-size: 12px; color: var(--texto-suave); font-weight: 600; margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.4px; }
+  .estat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
+  .estat { text-align: center; padding: 10px 4px; border-radius: 8px; }
+  .estat .num { font-size: 21px; font-weight: 700; line-height: 1; }
+  .estat .rot { font-size: 10px; margin-top: 4px; color: var(--texto-suave); }
+  .estat.faltante { background: var(--vermelho-bg); } .estat.faltante .num { color: var(--vermelho); }
+  .estat.encontrado { background: var(--verde-bg); } .estat.encontrado .num { color: var(--verde); }
+  .estat.total { background: #eef1f4; } .estat.total .num { color: var(--azul); }
+  .estat.extra { background: var(--laranja-bg); } .estat.extra .num { color: var(--laranja); }
+  .estat.duplicado { background: var(--roxo-bg); } .estat.duplicado .num { color: var(--roxo); }
+  .barra-progresso { height: 8px; background: #eef1f4; border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .barra-progresso-fill { height: 100%; background: var(--verde); transition: width 0.3s; }
+  .percentual-texto { text-align: center; font-size: 13px; font-weight: 700; color: var(--azul); margin-top: 6px; }
+  .status-msg { text-align: center; padding: 14px; border-radius: 8px; font-size: 14px; font-weight: 600; margin-top: 10px; }
+  .status-ok { background: var(--verde-bg); color: var(--verde); }
+  .status-erro { background: var(--vermelho-bg); color: var(--vermelho); }
+  .status-carregando { background: #eef1f4; color: var(--texto-suave); }
+  .status-info { background: var(--azul-info-bg); color: var(--azul-info); }
+  .resultado-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--borda); font-size: 13px; gap: 8px; }
+  .resultado-item:last-child { border-bottom: none; }
+  .resultado-item .numpat { font-weight: 700; font-family: monospace; font-size: 14px; }
+  .resultado-item .desc { color: var(--texto-suave); font-size: 12px; margin-top: 2px; }
+  .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
+  .badges-col { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .badge-encontrado { background: var(--verde-bg); color: var(--verde); }
+  .badge-faltante { background: var(--vermelho-bg); color: var(--vermelho); }
+  .badge-extra { background: var(--laranja-bg); color: var(--laranja); }
+  .badge-duplicado { background: var(--roxo-bg); color: var(--roxo); }
+  .badge-divergencia { background: #fff1dd; color: var(--laranja); }
+  .abas { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .aba { flex: 1; min-width: 68px; text-align: center; padding: 8px 4px; border-radius: 8px; background: #eef1f4; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--texto-suave); }
+  .aba.ativa { background: var(--azul); color: #fff; }
+  .lista-scroll { max-height: 360px; overflow-y: auto; }
+  .preview-foto { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: #000; margin-bottom: 10px; }
+  .caixa-confirmacao { border: 2px solid var(--ciano); border-radius: 10px; padding: 14px; background: #f0fcfd; }
+  .caixa-confirmacao.aviso { border-color: var(--laranja); background: #fffaf0; }
+  .caixa-confirmacao.duplicado { border-color: var(--roxo); background: #f7f4fc; }
+  .numpat-detectado { font-size: 26px; font-weight: 700; font-family: monospace; text-align: center; margin: 8px 0; color: var(--azul); }
+  .texto-ajuda { font-size: 12px; color: var(--texto-suave); line-height: 1.5; margin-top: 6px; }
+  .campo-busca { margin-bottom: 12px; }
+  .divisor-texto { text-align: center; color: var(--texto-suave); font-size: 12px; margin: 10px 0; }
+  .card-conferencia { border: 1px solid var(--borda); border-radius: 10px; padding: 14px; margin-bottom: 10px; cursor: pointer; }
+  .card-conferencia:active { background: #f8fafb; }
+  .card-conferencia .nome { font-weight: 700; font-size: 15px; color: var(--azul); }
+  .card-conferencia .meta { font-size: 12px; color: var(--texto-suave); margin-top: 3px; }
+  .card-conferencia .mini-barra { height: 5px; background: #eef1f4; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .card-conferencia .mini-barra-fill { height: 100%; background: var(--verde); }
+  .excluir-conf { color: var(--vermelho); font-size: 12px; font-weight: 700; margin-top: 8px; text-align: right; }
+  .candidato-item { border: 1px solid var(--borda); border-radius: 8px; padding: 10px; margin-top: 8px; }
+  .candidato-item .conf-pct { font-weight: 700; color: var(--laranja); }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="btn-voltar oculto" id="btn-voltar-header">← Minhas conferências</button>
+  <h1 id="header-titulo">HORIZON SECURITY</h1>
+  <div class="subtitulo" id="header-subtitulo">Conferência de Patrimônio — Numpat</div>
+</header>
+
+<div id="banner-sem-armazenamento" class="oculto" style="background:#fde8e8; color:#b3261e; padding:10px 16px; font-size:12px; font-weight:600; text-align:center;">
+  ⚠️ Armazenamento do navegador indisponível (modo anônimo/privado ou espaço cheio) — os dados NÃO estão sendo salvos. Exporte (Excel/PDF) com frequência e evite fechar a aba antes de baixar o relatório.
+</div>
+
+<main>
+
+<!-- ===================== TELA: LISTA DE CONFERÊNCIAS ===================== -->
+<div id="tela-lista">
+  <section class="cartao">
+    <h2>Nova conferência</h2>
+    <label class="label-campo">Nome (ex: setor, data)</label>
+    <input type="text" id="input-nome-conf" placeholder="Ex: Divisão de Propulsão - Ago/2026">
+    <button class="btn-primario" id="btn-nova-conf" style="margin-top:10px;">+ Criar conferência</button>
+  </section>
+
+  <section class="cartao">
+    <h2>Conferências salvas</h2>
+    <div id="lista-conferencias"><div class="texto-ajuda">Nenhuma conferência ainda.</div></div>
+  </section>
+</div>
+
+<!-- ===================== TELA: CONFERÊNCIA ATIVA ===================== -->
+<div id="tela-conferencia" class="oculto">
+
+  <section id="etapa-setup" class="cartao">
+    <h2>1. Lista mestra (PDF)</h2>
+    <p class="texto-ajuda">Envie o(s) PDF(s) com as etiquetas SISMAT-CADBEM. Pode enviar mais de um, um de cada vez.</p>
+    <input type="file" id="input-pdf" accept="application/pdf">
+    <button class="btn-primario" id="btn-escolher-pdf">📄 Escolher arquivo PDF</button>
+    <div id="status-pdf"></div>
+    <div id="resumo-lista" class="texto-ajuda"></div>
+  </section>
+
+  <section id="etapa-dashboard" class="cartao oculto">
+    <h2>2. Progresso</h2>
+    <div class="estat-grid">
+      <div class="estat total"><div class="num" id="num-total">0</div><div class="rot">Total</div></div>
+      <div class="estat encontrado"><div class="num" id="num-encontrado">0</div><div class="rot">Encontrados</div></div>
+      <div class="estat faltante"><div class="num" id="num-faltante">0</div><div class="rot">Faltando</div></div>
+    </div>
+    <div class="estat-grid" style="margin-top:8px;">
+      <div class="estat extra"><div class="num" id="num-extra">0</div><div class="rot">Não cadastrados</div></div>
+      <div class="estat duplicado"><div class="num" id="num-duplicado">0</div><div class="rot">Duplicidades</div></div>
+      <div class="estat total"><div class="num" id="num-divergencia">0</div><div class="rot">Divergência local</div></div>
+    </div>
+    <div class="barra-progresso"><div class="barra-progresso-fill" id="barra-fill" style="width:0%"></div></div>
+    <div class="percentual-texto" id="texto-percentual">0% conferido</div>
+  </section>
+
+  <section id="etapa-scan" class="cartao oculto">
+    <h2>3. Fotografar etiqueta</h2>
+    <input type="file" id="input-foto" accept="image/*" capture="environment">
+    <button class="btn-primario" id="btn-tirar-foto">📷 Fotografar etiqueta</button>
+    <label class="check-linha"><input type="checkbox" id="check-guardar-foto"> Guardar a foto de cada etiqueta conferida (usa mais espaço de armazenamento)</label>
+    <div id="status-ocr"></div>
+    <div id="area-confirmacao"></div>
+
+    <div class="divisor-texto">— ou —</div>
+    <label class="label-campo">Digitar numpat manualmente</label>
+    <div class="linha-botoes">
+      <input type="text" id="input-manual" placeholder="Ex: 159454344" inputmode="numeric">
+      <button class="btn-secundario" id="btn-manual" style="flex:0 0 auto; width:auto; padding:13px 20px;">OK</button>
+    </div>
+  </section>
+
+  <section id="etapa-resultados" class="cartao oculto">
+    <h2>4. Itens</h2>
+    <div class="campo-busca"><input type="text" id="input-busca" placeholder="Buscar por numpat ou descrição..."></div>
+    <div class="abas">
+      <div class="aba ativa" data-filtro="faltante">Faltando</div>
+      <div class="aba" data-filtro="encontrado">Encontrados</div>
+      <div class="aba" data-filtro="extra">Não cadastrados</div>
+      <div class="aba" data-filtro="duplicado">Duplicados</div>
+      <div class="aba" data-filtro="divergencia">Divergência</div>
+      <div class="aba" data-filtro="todos">Todos</div>
+    </div>
+    <div class="lista-scroll" id="lista-itens"></div>
+  </section>
+
+  <section id="etapa-exportar" class="cartao oculto">
+    <h2>5. Relatório final</h2>
+    <p class="texto-ajuda">A conferência já fica salva automaticamente — você pode fechar e voltar depois. Use os botões abaixo pra gerar o arquivo pra enviar por e-mail.</p>
+    <div class="linha-botoes">
+      <button class="btn-secundario" id="btn-baixar-excel">Gerar Excel</button>
+      <button class="btn-secundario" id="btn-baixar-pdf">Gerar PDF</button>
+    </div>
+    <div class="linha-botoes">
+      <button class="btn-fantasma" id="btn-baixar-html">Relatório HTML</button>
+      <button class="btn-fantasma" id="btn-baixar-csv">CSV</button>
+    </div>
+    <label class="label-campo" style="margin-top:14px; display:block;">E-mail de destino (opcional)</label>
+    <input type="email" id="input-email" placeholder="destino@empresa.com">
+    <button class="btn-primario" id="btn-abrir-email" style="margin-top:10px;">Abrir e-mail com resumo</button>
+  </section>
+
+  <section class="cartao">
+    <button class="btn-perigo" id="btn-excluir-conf">Excluir esta conferência</button>
+  </section>
+
+</div>
+
+</main>
+
+<script>
+'use strict';
+
+// ---------- Shim de armazenamento: usa localStorage do navegador ----------
+window.storage = {
+  async get(key, shared) {
+    const v = localStorage.getItem('numpat_' + key);
+    return v !== null ? { key, value: v, shared: !!shared } : null;
+  },
+  async set(key, value, shared) {
+    localStorage.setItem('numpat_' + key, value);
+    return { key, value, shared: !!shared };
+  },
+  async delete(key, shared) {
+    localStorage.removeItem('numpat_' + key);
+    return { key, deleted: true, shared: !!shared };
+  },
+  async list(prefix, shared) {
+    const keys = [];
+    const pfx = 'numpat_' + (prefix || '');
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(pfx)) keys.push(k.replace(/^numpat_/, ''));
+    }
+    return { keys, prefix, shared: !!shared };
+  }
+};
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const CHAVE_INDICE = 'conf_index';
+const SEED_NOME = 'Balanço Patrimonial — 231/232/233/023';
+const SEED_MASTER = {};
+
+let indiceConf = [];
+let confAtualId = null;
+let masterList = {};
+let scanState = {};
+let filtroAtivo = 'faltante';
+let termoBusca = '';
+
+const cacheMaster = {};
+const cacheScan = {};
+
+function chaveMaster(id) { return `conf_${id}_master`; }
+function chaveScan(id) { return `conf_${id}_scan`; }
+
+function distanciaEdicao(a, b) {
+  const m = a.length, n = b.length;
+  const d = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) d[i][0] = i;
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const custo = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + custo);
+    }
+  }
+  return d[m][n];
+}
+
+function encontrarCandidatos(numpatLido, masterKeys, maxDistancia = 2) {
+  const candidatos = [];
+  for (const key of masterKeys) {
+    if (Math.abs(key.length - numpatLido.length) > 2) continue;
+    const d = distanciaEdicao(numpatLido, key);
+    if (d > 0 && d <= maxDistancia) {
+      const base = Math.max(key.length, numpatLido.length);
+      const confianca = Math.round((1 - d / base) * 100);
+      candidatos.push({ numpat: key, distancia: d, confianca });
+    }
+  }
+  candidatos.sort((a, b) => a.distancia - b.distancia);
+  return candidatos.slice(0, 3);
+}
+
+function esperar(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+let modoSomenteMemoria = false;
+let jaAvisouModoMemoria = false;
+
+function ativarModoSomenteMemoria() {
+  modoSomenteMemoria = true;
+  document.getElementById('banner-sem-armazenamento').classList.remove('oculto');
+  if (!jaAvisouModoMemoria) {
+    jaAvisouModoMemoria = true;
+    alert('O armazenamento do navegador está indisponível (comum em modo anônimo/privado, ou espaço em disco cheio). O app vai continuar funcionando normalmente, mas os dados só ficam disponíveis enquanto essa aba estiver aberta. Exporte o relatório (Excel/PDF) antes de sair.');
+  }
+}
+
+async function storageSetComRetry(key, value, tentativas = 3) {
+  if (modoSomenteMemoria) return false;
+  let ultimoErro = null;
+  for (let i = 0; i < tentativas; i++) {
+    try {
+      await window.storage.set(key, value, false);
+      return true;
+    } catch (e) {
+      ultimoErro = e;
+      await esperar(400 * (i + 1));
+    }
+  }
+  console.error('Falha ao gravar após tentativas:', key, ultimoErro);
+  ativarModoSomenteMemoria();
+  return false;
+}
+
+async function salvarIndice() {
+  return await storageSetComRetry(CHAVE_INDICE, JSON.stringify(indiceConf));
+}
+
+async function salvarMaster() {
+  return await storageSetComRetry(chaveMaster(confAtualId), JSON.stringify(masterList));
+}
+
+async function salvarScan() {
+  return await storageSetComRetry(chaveScan(confAtualId), JSON.stringify(scanState));
+}
+
+async function carregarIndice() {
+  try {
+    const r = await window.storage.get(CHAVE_INDICE, false);
+    if (r && r.value) indiceConf = JSON.parse(r.value);
+  } catch (e) { indiceConf = []; }
+
+  if (indiceConf.length === 0 && SEED_MASTER && Object.keys(SEED_MASTER).length > 0) {
+    await criarConferenciaComSeed();
+  }
+  renderizarListaConferencias();
+}
+
+async function criarConferenciaComSeed() {
+  await esperar(500);
+  const id = 'c' + Date.now();
+  indiceConf.push({ id, nome: SEED_NOME, criadoEm: new Date().toISOString() });
+  cacheMaster[id] = JSON.parse(JSON.stringify(SEED_MASTER));
+  await storageSetComRetry(CHAVE_INDICE, JSON.stringify(indiceConf));
+  await storageSetComRetry(chaveMaster(id), JSON.stringify(SEED_MASTER));
+}
+
+function renderizarListaConferencias() {
+  const container = document.getElementById('lista-conferencias');
+  if (indiceConf.length === 0) {
+    container.innerHTML = '<div class="texto-ajuda">Nenhuma conferência ainda.</div>';
+    return;
+  }
+  container.innerHTML = indiceConf
+    .slice()
+    .sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm))
+    .map(c => `
+      <div class="card-conferencia" data-id="${c.id}">
+        <div class="nome">${escapeHtml(c.nome)}</div>
+        <div class="meta">Criada em ${new Date(c.criadoEm).toLocaleString('pt-BR')}</div>
+      </div>
+    `).join('');
+
+  container.querySelectorAll('.card-conferencia').forEach(el => {
+    el.addEventListener('click', () => abrirConferencia(el.dataset.id));
+  });
+}
+
+document.getElementById('btn-nova-conf').addEventListener('click', async () => {
+  const nomeInput = document.getElementById('input-nome-conf');
+  let nome = nomeInput.value.trim();
+  if (!nome) nome = `Conferência ${new Date().toLocaleDateString('pt-BR')}`;
+  const id = 'c' + Date.now();
+  indiceConf.push({ id, nome, criadoEm: new Date().toISOString() });
+  await salvarIndice();
+  nomeInput.value = '';
+  renderizarListaConferencias();
+  abrirConferencia(id);
+});
+
+async function abrirConferencia(id) {
+  confAtualId = id;
+  const meta = indiceConf.find(c => c.id === id);
+  document.getElementById('header-titulo').textContent = 'HORIZON SECURITY';
+  document.getElementById('header-subtitulo').textContent = meta ? meta.nome : 'Conferência';
+  document.getElementById('btn-voltar-header').classList.remove('oculto');
+
+  if (!cacheMaster[id]) cacheMaster[id] = {};
+  if (!cacheScan[id]) cacheScan[id] = {};
+  masterList = cacheMaster[id];
+  scanState = cacheScan[id];
+
+  if (Object.keys(masterList).length === 0) {
+    try {
+      const m = await window.storage.get(chaveMaster(id), false);
+      if (m && m.value) Object.assign(masterList, JSON.parse(m.value));
+    } catch (e) { }
+  }
+  if (Object.keys(scanState).length === 0) {
+    try {
+      const s = await window.storage.get(chaveScan(id), false);
+      if (s && s.value) Object.assign(scanState, JSON.parse(s.value));
+    } catch (e) { }
+  }
+
+  document.getElementById('tela-lista').classList.add('oculto');
+  document.getElementById('tela-conferencia').classList.remove('oculto');
+  document.getElementById('status-pdf').innerHTML = '';
+  document.getElementById('status-ocr').innerHTML = '';
+  document.getElementById('area-confirmacao').innerHTML = '';
+
+  if (Object.keys(masterList).length > 0) {
+    mostrarPainelPrincipal();
+  } else {
+    document.getElementById('etapa-dashboard').classList.add('oculto');
+    document.getElementById('etapa-scan').classList.add('oculto');
+    document.getElementById('etapa-resultados').classList.add('oculto');
+    document.getElementById('etapa-exportar').classList.add('oculto');
+  }
+  atualizarResumoLista();
+}
+
+document.getElementById('btn-voltar-header').addEventListener('click', () => {
+  confAtualId = null;
+  document.getElementById('tela-conferencia').classList.add('oculto');
+  document.getElementById('tela-lista').classList.remove('oculto');
+  document.getElementById('btn-voltar-header').classList.add('oculto');
+  document.getElementById('header-subtitulo').textContent = 'Conferência de Patrimônio — Numpat';
+  renderizarListaConferencias();
+});
+
+document.getElementById('btn-excluir-conf').addEventListener('click', async () => {
+  if (!confirm('Excluir esta conferência e todos os dados dela? Essa ação não pode ser desfeita.')) return;
+  try {
+    await window.storage.delete(chaveMaster(confAtualId), false);
+    await window.storage.delete(chaveScan(confAtualId), false);
+  } catch (e) { }
+  delete cacheMaster[confAtualId];
+  delete cacheScan[confAtualId];
+  indiceConf = indiceConf.filter(c => c.id !== confAtualId);
+  await salvarIndice();
+  document.getElementById('btn-voltar-header').click();
+});
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+async function extrairTextoPdf(arrayBuffer) {
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let textoCompleto = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    textoCompleto += content.items.map(item => item.str).join(' ') + ' \n ';
+  }
+  return textoCompleto;
+}
+
+function parsearListaMestra(texto) {
+  const blocos = texto.split(/SISMAT\s*-\s*CADBEM/i).slice(1);
+  const registros = {};
+  let ignorados = 0;
+
+  for (const blocoBruto of blocos) {
+    const bloco = blocoBruto.replace(/\s+/g, ' ').trim();
+    const m = bloco.match(/NumPat\s+(\d{5,9})\s+UF\s+(\S+)\s+([\s\S]*)/i);
+    if (!m) { ignorados++; continue; }
+
+    const numpat = m[1];
+    let resto = m[3].trim();
+    let descricao = resto;
+    let local = '';
+
+    const splitLocal = resto.match(/^(.*?)(\d{2,4}\s+(?:DIVIS[ÃA]O|DEPARTAMENTO)[\s\S]*)$/i);
+    if (splitLocal) {
+      descricao = splitLocal[1].trim();
+      local = splitLocal[2].trim();
+    }
+    registros[numpat] = { descricao: descricao || '(sem descrição)', local };
+  }
+  return { registros, ignorados };
+}
+
+document.getElementById('btn-escolher-pdf').addEventListener('click', () => {
+  document.getElementById('input-pdf').click();
+});
+
+document.getElementById('input-pdf').addEventListener('change', async (evChange) => {
+  const fileInput = evChange.target;
+  const statusEl = document.getElementById('status-pdf');
+
+  if (!fileInput.files || fileInput.files.length === 0) return;
+  statusEl.innerHTML = '<div class="status-msg status-carregando">Lendo PDF...</div>';
+
+  try {
+    const file = fileInput.files[0];
+    const arrayBuffer = await file.arrayBuffer();
+    const texto = await extrairTextoPdf(arrayBuffer);
+    const { registros, ignorados } = parsearListaMestra(texto);
+    const qtdNovos = Object.keys(registros).length;
+
+    if (qtdNovos === 0) {
+      statusEl.innerHTML = '<div class="status-msg status-erro">Nenhum registro reconhecido. Confira se o padrão das etiquetas é NumPat / UF / descrição / divisão / estação.</div>';
+      return;
+    }
+
+    Object.assign(masterList, registros);
+    await salvarMaster();
+    statusEl.innerHTML = `<div class="status-msg status-ok">${qtdNovos} numpats carregados${ignorados > 0 ? ` (${ignorados} blocos ignorados)` : ''}.</div>`;
+    fileInput.value = '';
+    atualizarResumoLista();
+    mostrarPainelPrincipal();
+  } catch (e) {
+    console.error(e);
+    statusEl.innerHTML = '<div class="status-msg status-erro">Erro ao ler o PDF. Se for um PDF escaneado (imagem sem texto), a extração automática não funciona.</div>';
+  }
+});
+
+function atualizarResumoLista() {
+  const total = Object.keys(masterList).length;
+  document.getElementById('resumo-lista').textContent = `Lista mestra atual: ${total} numpats cadastrados.`;
+}
+
+function mostrarPainelPrincipal() {
+  document.getElementById('etapa-dashboard').classList.remove('oculto');
+  document.getElementById('etapa-scan').classList.remove('oculto');
+  document.getElementById('etapa-resultados').classList.remove('oculto');
+  document.getElementById('etapa-exportar').classList.remove('oculto');
+  atualizarDashboard();
+  renderizarLista();
+}
+
+function comprimirImagem(file, maxLargura) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const escala = Math.min(1, maxLargura / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * escala);
+      canvas.height = Math.round(img.height * escala);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.6));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+function extrairNumpatELocal(dataOcr) {
+  const linhas = (dataOcr.lines || []).map(l => l.text.trim()).filter(Boolean);
+  const textoCompleto = dataOcr.text || '';
+
+  let numpat = null;
+  const linhaNumpat = linhas.find(l => /num\s*pat/i.test(l));
+  if (linhaNumpat) {
+    const d = linhaNumpat.match(/\d{5,9}/);
+    if (d) numpat = d[0];
+  }
+  if (!numpat) {
+    const linhaCandidata = linhas.find(l => /\d{6,9}/.test(l) && !/^\d{2,4}\s|^D-\d+|ESTA[ÇC][AÃ]O|DIVIS[AÃ]O|DEPARTAMENTO/i.test(l));
+    if (linhaCandidata) {
+      const d = linhaCandidata.match(/\d{5,9}/g).sort((a, b) => b.length - a.length);
+      numpat = d[0];
+    } else {
+      const todos = textoCompleto.match(/\d{5,9}/g);
+      if (todos) numpat = todos.sort((a, b) => b.length - a.length)[0];
+    }
+  }
+
+  let local = null;
+  const linhaLocal = linhas.find(l => /D-\d+|ESTA[ÇC][AÃ]O\s+DE\s+TRABALHO|DIVIS[AÃ]O|DEPARTAMENTO|SALA/i.test(l) && l !== linhaNumpat);
+  if (linhaLocal) local = linhaLocal.trim();
+
+  return { numpat, local };
+}
+
+document.getElementById('btn-tirar-foto').addEventListener('click', () => {
+  document.getElementById('input-foto').click();
+});
+
+let fotoAtualDataUrl = null;
+
+document.getElementById('input-foto').addEventListener('change', async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+
+  const statusEl = document.getElementById('status-ocr');
+  const areaConf = document.getElementById('area-confirmacao');
+  areaConf.innerHTML = '';
+
+  const guardarFoto = document.getElementById('check-guardar-foto').checked;
+  const urlPreview = URL.createObjectURL(file);
+
+  statusEl.innerHTML = `
+    <img src="${urlPreview}" class="preview-foto" alt="foto da etiqueta">
+    <div class="status-msg status-carregando" id="ocr-progresso">Lendo etiqueta (OCR)... 0%</div>
+  `;
+
+  try {
+    fotoAtualDataUrl = guardarFoto ? await comprimirImagem(file, 260) : null;
+
+    const resultado = await Tesseract.recognize(file, 'por', {
+      logger: (info) => {
+        if (info.status === 'recognizing text') {
+          const el = document.getElementById('ocr-progresso');
+          if (el) el.textContent = `Lendo etiqueta (OCR)... ${Math.round(info.progress * 100)}%`;
+        }
+      }
+    });
+
+    const { numpat, local } = extrairNumpatELocal(resultado.data);
+    statusEl.innerHTML = `<img src="${urlPreview}" class="preview-foto" alt="foto da etiqueta">`;
+
+    if (!numpat) {
+      areaConf.innerHTML = `<div class="status-msg status-erro">Não consegui identificar um número claro na foto. Digite manualmente abaixo ou tire a foto de novo com mais luz/foco.</div>`;
+      return;
+    }
+    mostrarConfirmacao(numpat, 'foto', local);
+  } catch (e) {
+    console.error(e);
+    statusEl.innerHTML = `<img src="${urlPreview}" class="preview-foto" alt="foto da etiqueta"><div class="status-msg status-erro">Erro ao processar a imagem. Tente novamente.</div>`;
+  }
+  ev.target.value = '';
+});
+
+function mostrarConfirmacao(numpatLido, via, localOcr) {
+  const areaConf = document.getElementById('area-confirmacao');
+  const jaConferido = scanState[numpatLido];
+
+  if (jaConferido && jaConferido.status === 'encontrado') {
+    areaConf.innerHTML = `
+      <div class="caixa-confirmacao duplicado">
+        <div class="numpat-detectado">${numpatLido}</div>
+        <div class="status-msg status-info">🔵 Já conferido em ${new Date(jaConferido.timestamp).toLocaleString('pt-BR')}</div>
+        <div class="linha-botoes">
+          <button class="btn-fantasma" id="btn-ok-duplicado">OK, já sei</button>
+          <button class="btn-aviso" id="btn-registrar-duplicidade">Registrar duplicidade mesmo assim</button>
+        </div>
+      </div>`;
+    document.getElementById('btn-ok-duplicado').addEventListener('click', () => { areaConf.innerHTML = ''; });
+    document.getElementById('btn-registrar-duplicidade').addEventListener('click', async () => {
+      jaConferido.duplicidade = (jaConferido.duplicidade || 0) + 1;
+      jaConferido.duplicidadeTimestamps = jaConferido.duplicidadeTimestamps || [];
+      jaConferido.duplicidadeTimestamps.push(new Date().toISOString());
+      await salvarScan();
+      atualizarDashboard(); renderizarLista();
+      areaConf.innerHTML = '<div class="status-msg status-ok">Duplicidade registrada.</div>';
+    });
+    return;
+  }
+
+  const registro = masterList[numpatLido];
+
+  if (registro) {
+    let avisoLocal = '';
+    if (localOcr && registro.local && !registro.local.toUpperCase().includes(localOcr.toUpperCase().slice(0, 6)) && !localOcr.toUpperCase().includes(registro.local.toUpperCase().slice(0, 6))) {
+      avisoLocal = `<div class="status-msg status-erro" style="margin-top:8px;">⚠️ Verificar localização — cadastro: <b>${escapeHtml(registro.local)}</b> · etiqueta: <b>${escapeHtml(localOcr)}</b></div>`;
+    }
+    areaConf.innerHTML = `
+      <div class="caixa-confirmacao">
+        <div class="numpat-detectado">${numpatLido}</div>
+        <div style="text-align:center; font-size:13px; color:var(--texto-suave);">${escapeHtml(registro.descricao)}</div>
+        <div style="text-align:center; font-size:12px; color:var(--texto-suave); margin-top:2px;">${escapeHtml(registro.local || '')}</div>
+        ${avisoLocal}
+        <div class="linha-botoes"><button class="btn-primario" id="btn-confirmar-encontrado">✓ Confirmar presente</button></div>
+        <div class="linha-botoes"><button class="btn-fantasma" id="btn-corrigir">Corrigir número</button></div>
+      </div>`;
+    document.getElementById('btn-confirmar-encontrado').addEventListener('click', async () => {
+      scanState[numpatLido] = {
+        status: 'encontrado', timestamp: new Date().toISOString(), via,
+        divergenciaLocal: !!avisoLocal, localOcr: localOcr || null,
+        foto: fotoAtualDataUrl || undefined,
+      };
+      await salvarScan();
+      atualizarDashboard(); renderizarLista();
+      areaConf.innerHTML = '<div class="status-msg status-ok">Registrado! Pode fotografar o próximo.</div>';
+    });
+    document.getElementById('btn-corrigir').addEventListener('click', () => prepararCorrecao(numpatLido, areaConf));
+    return;
+  }
+
+  const candidatos = encontrarCandidatos(numpatLido, Object.keys(masterList), 2)
+    .filter(c => c.confianca >= 75);
+
+  if (candidatos.length > 0) {
+    const c = candidatos[0];
+    const regC = masterList[c.numpat];
+    areaConf.innerHTML = `
+      <div class="caixa-confirmacao aviso">
+        <div class="status-msg status-erro" style="margin-bottom:6px;">⚠️ POSSÍVEL ERRO DE LEITURA</div>
+        <div style="text-align:center; font-size:12px; color:var(--texto-suave);">Leitura OCR:</div>
+        <div class="numpat-detectado" style="font-size:20px; color:var(--texto-suave); text-decoration:line-through;">${numpatLido}</div>
+        <div style="text-align:center; font-size:12px; color:var(--texto-suave);">Você quis dizer:</div>
+        <div class="candidato-item">
+          <div class="numpat-detectado" style="margin:0;">${c.numpat} <span class="conf-pct">— ${c.confianca}%</span></div>
+          <div style="text-align:center; font-size:12px; color:var(--texto-suave);">${escapeHtml(regC.descricao)}</div>
+        </div>
+        <div class="linha-botoes"><button class="btn-primario" id="btn-confirmar-candidato">✓ Confirmar ${c.numpat}</button></div>
+        <div class="linha-botoes">
+          <button class="btn-fantasma" id="btn-nova-foto">Nova foto</button>
+          <button class="btn-aviso" id="btn-manter-lido">Manter ${numpatLido} como extra</button>
+        </div>
+      </div>`;
+    document.getElementById('btn-confirmar-candidato').addEventListener('click', async () => {
+      scanState[c.numpat] = { status: 'encontrado', timestamp: new Date().toISOString(), via, corrigidoDe: numpatLido, foto: fotoAtualDataUrl || undefined };
+      await salvarScan();
+      atualizarDashboard(); renderizarLista();
+      areaConf.innerHTML = '<div class="status-msg status-ok">Registrado! Pode fotografar o próximo.</div>';
+    });
+    document.getElementById('btn-nova-foto').addEventListener('click', () => { areaConf.innerHTML = ''; document.getElementById('btn-tirar-foto').click(); });
+    document.getElementById('btn-manter-lido').addEventListener('click', async () => {
+      scanState[numpatLido] = { status: 'extra', timestamp: new Date().toISOString(), via, foto: fotoAtualDataUrl || undefined };
+      await salvarScan();
+      atualizarDashboard(); renderizarLista();
+      areaConf.innerHTML = '<div class="status-msg status-ok">Registrado como item extra.</div>';
+    });
+    return;
+  }
+
+  areaConf.innerHTML = `
+    <div class="caixa-confirmacao aviso">
+      <div class="numpat-detectado">${numpatLido}</div>
+      <div class="status-msg status-erro" style="margin:8px 0;">🟡 Esse numpat não consta na lista mestra carregada.</div>
+      <div class="linha-botoes"><button class="btn-secundario" id="btn-marcar-extra">Registrar mesmo assim (não cadastrado)</button></div>
+      <div class="linha-botoes"><button class="btn-fantasma" id="btn-corrigir">Corrigir número</button></div>
+    </div>`;
+  document.getElementById('btn-marcar-extra').addEventListener('click', async () => {
+    scanState[numpatLido] = { status: 'extra', timestamp: new Date().toISOString(), via, foto: fotoAtualDataUrl || undefined };
+    await salvarScan();
+    atualizarDashboard(); renderizarLista();
+    areaConf.innerHTML = '<div class="status-msg status-ok">Registrado como item não cadastrado.</div>';
+  });
+  document.getElementById('btn-corrigir').addEventListener('click', () => prepararCorrecao(numpatLido, areaConf));
+}
+
+function prepararCorrecao(numpat, areaConf) {
+  document.getElementById('input-manual').value = numpat;
+  areaConf.innerHTML = '';
+  document.getElementById('input-manual').focus();
+}
+
+document.getElementById('btn-manual').addEventListener('click', () => {
+  const val = document.getElementById('input-manual').value.replace(/\D/g, '');
+  if (val.length < 5) { alert('Digite um numpat válido (mínimo 5 dígitos).'); return; }
+  document.getElementById('input-manual').value = '';
+  fotoAtualDataUrl = null;
+  mostrarConfirmacao(val, 'manual', null);
+});
+
+function contarStatus() {
+  const total = Object.keys(masterList).length;
+  let encontrados = 0, duplicados = 0, divergencias = 0;
+  for (const s of Object.values(scanState)) {
+    if (s.status === 'encontrado') encontrados++;
+    if (s.duplicidade) duplicados++;
+    if (s.divergenciaLocal) divergencias++;
+  }
+  const extras = Object.values(scanState).filter(s => s.status === 'extra').length;
+  const faltando = Math.max(total - encontrados, 0);
+  return { total, encontrados, faltando, extras, duplicados, divergencias };
+}
+
+function atualizarDashboard() {
+  const { total, encontrados, faltando, extras, duplicados, divergencias } = contarStatus();
+  document.getElementById('num-total').textContent = total;
+  document.getElementById('num-encontrado').textContent = encontrados;
+  document.getElementById('num-faltante').textContent = faltando;
+  document.getElementById('num-extra').textContent = extras;
+  document.getElementById('num-duplicado').textContent = duplicados;
+  document.getElementById('num-divergencia').textContent = divergencias;
+
+  const pct = total > 0 ? Math.round((encontrados / total) * 100) : 0;
+  document.getElementById('barra-fill').style.width = pct + '%';
+  document.getElementById('texto-percentual').textContent = `${pct}% conferido (${encontrados} de ${total})`;
+}
+
+document.querySelectorAll('.aba').forEach(aba => {
+  aba.addEventListener('click', () => {
+    document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+    aba.classList.add('ativa');
+    filtroAtivo = aba.dataset.filtro;
+    renderizarLista();
+  });
+});
+
+document.getElementById('input-busca').addEventListener('input', (ev) => {
+  termoBusca = ev.target.value.trim().toLowerCase();
+  renderizarLista();
+});
+
+function montarLinhas() {
+  const linhas = [];
+  for (const [numpat, dados] of Object.entries(masterList)) {
+    const scan = scanState[numpat];
+    linhas.push({
+      numpat, descricao: dados.descricao, local: dados.local,
+      status: scan ? 'encontrado' : 'faltante',
+      duplicado: !!(scan && scan.duplicidade),
+      divergencia: !!(scan && scan.divergenciaLocal),
+      localOcr: scan ? scan.localOcr : null,
+      timestamp: scan ? scan.timestamp : '',
+    });
+  }
+  for (const [numpat, scan] of Object.entries(scanState)) {
+    if (scan.status === 'extra') {
+      linhas.push({ numpat, descricao: '(não cadastrado na lista mestra)', local: '', status: 'extra', duplicado: false, divergencia: false, localOcr: null, timestamp: scan.timestamp });
+    }
+  }
+  return linhas;
+}
+
+function renderizarLista() {
+  const container = document.getElementById('lista-itens');
+  let linhas = montarLinhas();
+
+  if (filtroAtivo === 'duplicado') linhas = linhas.filter(l => l.duplicado);
+  else if (filtroAtivo === 'divergencia') linhas = linhas.filter(l => l.divergencia);
+  else if (filtroAtivo !== 'todos') linhas = linhas.filter(l => l.status === filtroAtivo);
+
+  if (termoBusca) {
+    linhas = linhas.filter(l => l.numpat.includes(termoBusca) || l.descricao.toLowerCase().includes(termoBusca));
+  }
+
+  if (linhas.length === 0) {
+    container.innerHTML = '<div class="texto-ajuda" style="text-align:center; padding:20px 0;">Nenhum item nessa categoria.</div>';
+    return;
+  }
+
+  const badgeStatus = { encontrado: '<span class="badge badge-encontrado">Encontrado</span>', faltante: '<span class="badge badge-faltante">Faltando</span>', extra: '<span class="badge badge-extra">Não cadastrado</span>' };
+
+  container.innerHTML = linhas.map(l => `
+    <div class="resultado-item">
+      <div>
+        <div class="numpat">${l.numpat}</div>
+        <div class="desc">${escapeHtml(l.descricao)}${l.local ? ' · ' + escapeHtml(l.local) : ''}</div>
+      </div>
+      <div class="badges-col">
+        ${badgeStatus[l.status]}
+        ${l.duplicado ? '<span class="badge badge-duplicado">Duplicado</span>' : ''}
+        ${l.divergencia ? '<span class="badge badge-divergencia">Local ⚠️</span>' : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function baixarBlob(nomeArquivo, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nomeArquivo;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('btn-baixar-csv').addEventListener('click', () => {
+  const linhas = montarLinhas();
+  const cabecalho = 'Numpat;Descricao;Local;Status;Duplicado;Divergencia;DataHora\n';
+  const corpo = linhas.map(l => [l.numpat, l.descricao.replace(/;/g, ','), (l.local || '').replace(/;/g, ','), l.status.toUpperCase(), l.duplicado ? 'SIM' : 'NAO', l.divergencia ? 'SIM' : 'NAO', l.timestamp].join(';')).join('\n');
+  baixarBlob('conferencia_numpat.csv', new Blob([cabecalho + corpo], { type: 'text/csv;charset=utf-8' }));
+});
+
+document.getElementById('btn-baixar-excel').addEventListener('click', () => {
+  try {
+    const linhas = montarLinhas();
+    const { total, encontrados, faltando, extras, duplicados, divergencias } = contarStatus();
+    const wsItens = XLSX.utils.json_to_sheet(linhas.map(l => ({
+      Numpat: l.numpat, Descricao: l.descricao, Local: l.local || '', Status: l.status.toUpperCase(),
+      Duplicado: l.duplicado ? 'SIM' : 'NAO', DivergenciaLocal: l.divergencia ? 'SIM' : 'NAO',
+      LocalNaEtiqueta: l.localOcr || '', ConferidoEm: l.timestamp || '',
+    })));
+    const wsResumo = XLSX.utils.json_to_sheet([{ Total: total, Encontrados: encontrados, Faltando: faltando, NaoCadastrados: extras, Duplicidades: duplicados, DivergenciasLocal: divergencias, GeradoEm: new Date().toLocaleString('pt-BR') }]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, wsResumo, 'Resumo');
+    XLSX.utils.book_append_sheet(wb, wsItens, 'Itens');
+    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    baixarBlob('conferencia_numpat.xlsx', new Blob([wbout], { type: 'application/octet-stream' }));
+  } catch (e) {
+    console.error(e);
+    alert('Não foi possível gerar o Excel (biblioteca não carregou). Use o CSV como alternativa.');
+  }
+});
+
+document.getElementById('btn-baixar-pdf').addEventListener('click', () => {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const linhas = montarLinhas();
+    const { total, encontrados, faltando, extras, duplicados, divergencias } = contarStatus();
+
+    doc.setFillColor(11, 31, 51); doc.rect(0, 0, 210, 24, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFontSize(15); doc.text('HORIZON SECURITY', 14, 11);
+    doc.setFontSize(9); doc.setTextColor(31, 182, 201);
+    doc.text('Relatório de Conferência de Patrimônio (Numpat)', 14, 18);
+
+    doc.setTextColor(30, 30, 30); doc.setFontSize(9);
+    doc.text(`Total: ${total}    Encontrados: ${encontrados}    Faltando: ${faltando}    Não cadastrados: ${extras}    Duplicidades: ${duplicados}    Divergências de local: ${divergencias}`, 14, 32);
+
+    doc.autoTable({
+      startY: 38,
+      head: [['Numpat', 'Descrição', 'Local', 'Status']],
+      body: linhas.map(l => [l.numpat, l.descricao, l.local || '', l.status.toUpperCase()]),
+      styles: { fontSize: 7, cellPadding: 2 },
+      headStyles: { fillColor: [18, 57, 92], textColor: 255 },
+      didParseCell: (data) => {
+        if (data.section === 'body' && data.column.index === 3) {
+          if (data.cell.raw === 'FALTANTE') data.cell.styles.textColor = [179, 38, 30];
+          if (data.cell.raw === 'ENCONTRADO') data.cell.styles.textColor = [28, 124, 60];
+          if (data.cell.raw === 'EXTRA') data.cell.styles.textColor = [160, 90, 0];
+        }
+      },
+    });
+    doc.save('relatorio_conferencia_numpat.pdf');
+  } catch (e) {
+    console.error(e);
+    alert('Não foi possível gerar o PDF (biblioteca não carregou). Use "Relatório HTML" e depois Imprimir > Salvar como PDF no seu navegador.');
+  }
+});
+
+document.getElementById('btn-baixar-html').addEventListener('click', () => {
+  const linhas = montarLinhas();
+  const { total, encontrados, faltando, extras, duplicados, divergencias } = contarStatus();
+  const gerado = new Date().toLocaleString('pt-BR');
+
+  const linhasHtml = linhas
+    .sort((a, b) => (a.status === b.status ? 0 : a.status === 'faltante' ? -1 : 1))
+    .map(l => `
+      <tr class="${l.status}">
+        <td>${escapeHtml(l.numpat)}</td><td>${escapeHtml(l.descricao)}</td><td>${escapeHtml(l.local || '')}</td>
+        <td>${l.status.toUpperCase()}</td><td>${l.duplicado ? 'SIM' : ''}</td><td>${l.divergencia ? 'SIM' : ''}</td>
+        <td>${l.timestamp ? new Date(l.timestamp).toLocaleString('pt-BR') : '—'}</td>
+      </tr>`).join('');
+
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório de Conferência — Horizon Security</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;color:#1a2733;}
+    header{background:linear-gradient(135deg,#0b1f33,#12395c);color:#fff;padding:28px 32px;}
+    header h1{margin:0 0 4px 0;font-size:20px;} header .sub{color:#1fb6c9;font-size:13px;font-weight:600;}
+    main{padding:24px 32px 48px;} .resumo{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;}
+    .box{flex:1;min-width:100px;border-radius:8px;padding:12px;text-align:center;}
+    .box .n{font-size:22px;font-weight:700;} .box .l{font-size:10px;color:#5b6b78;margin-top:4px;}
+    .b1{background:#eef1f4;} .b1 .n{color:#12395c;} .b2{background:#e3f6e8;} .b2 .n{color:#1c7c3c;}
+    .b3{background:#fde8e8;} .b3 .n{color:#b3261e;} .b4{background:#fff1dd;} .b4 .n{color:#a05a00;}
+    .b5{background:#ece6f9;} .b5 .n{color:#5b3aa6;}
+    table{width:100%;border-collapse:collapse;font-size:11px;} th,td{text-align:left;padding:6px 7px;border-bottom:1px solid #dde3e8;}
+    th{background:#f4f6f8;font-size:10px;text-transform:uppercase;color:#5b6b78;}
+    tr.faltante td:nth-child(4){color:#b3261e;font-weight:700;} tr.encontrado td:nth-child(4){color:#1c7c3c;font-weight:700;}
+    tr.extra td:nth-child(4){color:#a05a00;font-weight:700;} footer{padding:16px 32px;font-size:11px;color:#7a8894;}
+  </style></head><body>
+  <header><h1>HORIZON SECURITY</h1><div class="sub">Relatório de Conferência de Patrimônio (Numpat)</div></header>
+  <main>
+    <div class="resumo">
+      <div class="box b1"><div class="n">${total}</div><div class="l">Total</div></div>
+      <div class="box b2"><div class="n">${encontrados}</div><div class="l">Encontrados</div></div>
+      <div class="box b3"><div class="n">${faltando}</div><div class="l">Faltando</div></div>
+      <div class="box b4"><div class="n">${extras}</div><div class="l">Não cadastrados</div></div>
+      <div class="box b5"><div class="n">${duplicados}</div><div class="l">Duplicidades</div></div>
+    </div>
+    <table><thead><tr><th>Numpat</th><th>Descrição</th><th>Local</th><th>Status</th><th>Duplicado</th><th>Divergência</th><th>Conferido em</th></tr></thead>
+    <tbody>${linhasHtml}</tbody></table>
+  </main>
+  <footer>Relatório gerado em ${gerado}.</footer>
+  </body></html>`;
+  baixarBlob('relatorio_conferencia_numpat.html', new Blob([html], { type: 'text/html;charset=utf-8' }));
+});
+
+document.getElementById('btn-abrir-email').addEventListener('click', () => {
+  const { total, encontrados, faltando, extras, duplicados, divergencias } = contarStatus();
+  const destino = document.getElementById('input-email').value.trim();
+  const assunto = encodeURIComponent('Relatório de Conferência de Patrimônio — Horizon Security');
+  const corpo = encodeURIComponent(
+    `Resumo da conferência de numpat:\n\nTotal: ${total}\nEncontrados: ${encontrados}\nFaltando: ${faltando}\nNão cadastrados: ${extras}\nDuplicidades: ${duplicados}\nDivergências de local: ${divergencias}\n\nAnexe os arquivos baixados (Excel/PDF) antes de enviar.\n\nGerado em ${new Date().toLocaleString('pt-BR')}.`
+  );
+  window.location.href = `mailto:${destino}?subject=${assunto}&body=${corpo}`;
+});
+
+carregarIndice();
+
+</script>
+</body>
+</html>
